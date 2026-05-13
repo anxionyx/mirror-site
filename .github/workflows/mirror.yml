@@ -1,0 +1,42 @@
+name: Mirror site and upload artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'URL to mirror (required)'
+        required: true
+        type: string
+
+jobs:
+  mirror-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install wget
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget
+
+      - name: Create working directory
+        run: mkdir -p srcf
+
+      - name: Mirror the site
+        env:
+          URL: ${{ github.event.inputs.url }}
+        run: |
+          if [ -z "$URL" ]; then
+            echo "No URL provided. Exiting."
+            exit 1
+          fi
+          cd srcf
+          wget --mirror --convert-links --adjust-extension --page-requisites --no-parent "$URL"
+
+      - name: Upload mirrored site as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mirrored-site
+          path: srcf
+
