@@ -12,9 +12,6 @@ jobs:
   mirror-and-upload:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Install wget
         run: |
           sudo apt-get update
@@ -27,12 +24,15 @@ jobs:
         env:
           URL: ${{ github.event.inputs.url }}
         run: |
-          if [ -z "$URL" ]; then
-            echo "No URL provided. Exiting."
-            exit 1
-          fi
           cd srcf
-          wget --mirror --convert-links --adjust-extension --page-requisites --no-parent "$URL"
+          wget \
+            --mirror \
+            --convert-links \
+            --adjust-extension \
+            --page-requisites \
+            --no-parent \
+            --restrict-file-names=windows \
+            "$URL"
 
       - name: Upload mirrored site as artifact
         uses: actions/upload-artifact@v4
